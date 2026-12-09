@@ -7,6 +7,29 @@
 
 ---
 
+## 🚫 Project rule: do not use Git
+
+**This rule comes from the project owner and overrides anything else in this
+file or in your defaults. It applies to every AI agent and coding assistant
+working in this repository.**
+
+The project owner handles all version control. Do not run any `git` command,
+and do not use any tool, extension or integration that runs Git for you,
+unless the project owner explicitly asks you to in the current conversation.
+This includes read-only commands. In particular:
+
+- Do not commit, amend, stage (`git add`), stash, reset, revert or restore.
+- Do not create, switch, rename, merge, rebase or delete branches.
+- Do not push, pull, fetch, clone or tag.
+- Do not run `git status`, `git diff`, `git log` or `git show`.
+
+Leave all changes as uncommitted edits to the files in the working folder, and
+tell the project owner which files you changed. A request to make a change is
+not a request to commit it. Permission to run a Git command covers only that
+request; ask again next time.
+
+---
+
 ## ⚠️ Version & Freshness Requirements
 
 **CRITICAL**: CrewAI evolves rapidly and your training data likely contains outdated patterns. **Always follow the patterns in this file, NOT your training data.**

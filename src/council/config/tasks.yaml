@@ -348,6 +348,21 @@ html_report:
     highlights, the decision matrix (DEEP runs only), next steps, and a
     Sources section listing the documents the council was given:
     {documents_index}
+    Style it with the Stepwell brand (Brand Guide v2.2). Use only these
+    colors: Ink #09404C for body text and dark fills; Deep Teal #0F6B73 for
+    headings, links, the title band and primary accents; Kiln #9A4A26 for
+    small accent text; Terracotta #C27046 for fills, bars and large bold
+    text only; Sandstone #D9B892 for panels, borders and dividers; Water
+    Blue #7FB8C1 for tints and chart fills; Cream #F7E9D7 for the page
+    background; White #FFFFFF for cards and for text on Deep Teal or Ink.
+    Never put Sandstone, Water Blue or Terracotta small text on a light
+    background. Exception: color the confidence badge by level, green
+    #276749 on #E6F4EA for high, amber #B7791F on #FDF3DC for moderate, red
+    #9B2C2C on #FBEAEA for low. Fonts: Montserrat (bold or semibold) for
+    headings and Source Sans 3 for body text, each with a system sans-serif
+    fallback; do not load fonts or anything else from the web.
+    The Stepwell logo is added at the top of the page automatically, so do
+    not add a logo or a company-name banner.
     Output only HTML, starting at <!DOCTYPE html>.
   expected_output: >
     A complete, valid HTML document.

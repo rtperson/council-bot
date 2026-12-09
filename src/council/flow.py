@@ -29,6 +29,7 @@ from typing import Any, Literal, Optional
 from crewai.flow.flow import Flow, listen, router, start
 from pydantic import BaseModel, PrivateAttr
 
+from .branding import apply_branding
 from .crew import ADVISORS, AdvisorCrew, IntakeCrew, ReviewCrew, TriageCrew
 from .journal import append_entry
 from .models import render_for_transcript
@@ -296,8 +297,9 @@ class CouncilFlow(Flow[CouncilState]):
         run_dir = output_dir() / s.run_id
         run_dir.mkdir(parents=True, exist_ok=True)
 
-        # Step 9a: HTML report (strip a markdown fence if the model added one)
+        # Step 9a: HTML report (strip a markdown fence if the model added one, then add the logo and brand styles)
         html = re.sub(r"^```(?:html)?\s*|\s*```$", "", out["html_report"].raw.strip())
+        html = apply_branding(html)
         (run_dir / "report.html").write_text(html, encoding="utf-8")
 
         # Step 9b: transcript. Prose is copied as written. Structured outputs
@@ -314,6 +316,7 @@ class CouncilFlow(Flow[CouncilState]):
             "context_source": s._context_source or ("inline" if s._context_text else None),
             "documents": [d.name for d in s._documents],
             "tokens": s._meter.total,
+            "usage": s._meter.as_dict(),
             **out["journal_record"].pydantic.model_dump(),
             "outcome": "pending",
             "outcome_notes": "",

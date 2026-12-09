@@ -64,6 +64,29 @@ def test_full_run_goes_to_ollama_and_counts_every_token(ollama, sandbox):
     assert "## Token usage" in transcript and f"{flow.state.tokens:,}" in transcript
 
 
+def test_usage_splits_input_and_output_for_cost_audits(ollama, sandbox):
+    srv = ollama()   # every response reports 1,000 input and 100 output tokens
+    flow = CouncilFlow()
+    flow.kickoff(inputs={"question": QUESTION})
+    calls = len(srv.requests)
+
+    usage = read_entries()[0]["usage"]
+    assert usage["input_tokens"] == calls * 1000
+    assert usage["output_tokens"] == calls * 100
+    assert usage["total_tokens"] == flow.state.tokens == calls * TOKENS_PER_CALL
+    assert usage["calls"] == calls
+
+    # Per-agent rows add up to the totals and name the model that was used.
+    rows = usage["by_agent"]
+    assert sum(r["input"] for r in rows) == usage["input_tokens"]
+    assert sum(r["output"] for r in rows) == usage["output_tokens"]
+    assert {r["model"] for r in rows if r["calls"]} == {"ollama/fake-model"}
+
+    transcript = (sandbox / "output" / flow.state.run_id / "transcript.md").read_text(encoding="utf-8")
+    assert "| Input | Cached input | Output | Tokens |" in transcript
+    assert f"**{calls * 1000:,}**" in transcript and f"**{calls * 100:,}**" in transcript
+
+
 def test_well_behaved_model_makes_one_call_per_task(ollama):
     srv = ollama()
     flow = CouncilFlow()

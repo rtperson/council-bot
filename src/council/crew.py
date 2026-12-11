@@ -25,6 +25,7 @@ from crewai.project import CrewBase, agent, crew, task
 from crewai_tools import DirectoryReadTool
 
 from .journal import JournalSearchTool
+from .llms import build_llm
 from .sources import Document, ReadDocumentTool, prompt_inputs, workspace_dir
 from .models import (
     DecisionMatrix,
@@ -116,12 +117,13 @@ class CouncilBase:
 
     def _agent(self, name: str, override_env: str = "COUNCIL_MODEL", config: dict | None = None,
                **kwargs) -> Agent:
-        model = os.getenv(override_env) or os.getenv("COUNCIL_MODEL")
+        config = config or self.agents_config[name]
+        model = os.getenv(override_env) or os.getenv("COUNCIL_MODEL") or config.get("llm")
         if model:
-            kwargs["llm"] = model
+            kwargs["llm"] = build_llm(model)
         kwargs.setdefault("max_iter", MAX_ROUNDS_TOOLS if kwargs.get("tools") else MAX_ROUNDS_NO_TOOLS)
         kwargs.setdefault("max_retry_limit", MAX_RETRIES)
-        return Agent(config=config or self.agents_config[name], **kwargs)
+        return Agent(config=config, **kwargs)
 
     def _debate_moderator(self) -> Agent:
         """

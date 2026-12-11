@@ -1,5 +1,8 @@
 # src/<your_project>/config/agents.yaml
 # {question} and {context} are interpolated from crew.kickoff(inputs={...})
+#
+# Amazon Bedrock: use bedrock/ plus an inference profile ID, for example
+# llm: bedrock/<inference-profile-id>. See "Using Amazon Bedrock" in README.md.
 
 red_team:
   role: >
@@ -16,6 +19,7 @@ red_team:
     cynical: every attack must name a concrete mechanism of failure.
   llm: openai/gpt-5.4-mini
   #llm: anthropic/claude-opus-5-5
+  #llm: bedrock/<inference-profile-id>
 
 first_principles:
   role: >
@@ -34,6 +38,7 @@ first_principles:
     and "the way it's always done."
   llm: openai/gpt-5.4-mini
   #llm: openai/gpt-5.5
+  #llm: bedrock/<inference-profile-id>
 
 expansionist:
   role: >
@@ -50,6 +55,7 @@ expansionist:
     upside-to-effort ratio, always stating the reasoning behind each score.
   llm: openai/gpt-5.4-mini
   #llm: anthropic/claude-sonnet-5-5
+  #llm: bedrock/<inference-profile-id>
 
 outsider:
   role: >
@@ -66,6 +72,7 @@ outsider:
     the problem. You are candid about where the analogy breaks down.
   llm: openai/gpt-5.4-mini
   #llm: openrouter/google/gemini-3.1-pro-preview
+  #llm: bedrock/<inference-profile-id>
 
 executor:
   role: >
@@ -83,6 +90,7 @@ executor:
     much each gap lowers your confidence.
   llm: openai/gpt-5.4-mini
   #llm: openai/gpt-5.5
+  #llm: bedrock/<inference-profile-id>
 
 # ---------------------------------------------------------------------
 # Supporting agents for the pipeline (not council voices)
@@ -103,6 +111,7 @@ moderator:
     strongest counterargument rather than talk past it.
   llm: openai/gpt-5.4-mini
   #llm: anthropic/claude-sonnet-5-5
+  #llm: bedrock/<inference-profile-id>
 
 decision_scientist:
   role: >
@@ -117,6 +126,7 @@ decision_scientist:
     change the answer.
   llm: openai/gpt-5.4-mini
   #llm: openai/gpt-5.5
+  #llm: bedrock/<inference-profile-id>
 
 consensus_chair:
   role: >
@@ -131,6 +141,7 @@ consensus_chair:
     decisive.
   llm: openai/gpt-5.4-mini
   #llm: xai/grok-4.7
+  #llm: bedrock/<inference-profile-id>
 
 dissent_chair:
   role: >
@@ -145,3 +156,4 @@ dissent_chair:
     say so.
   llm: openai/gpt-5.4-mini
   #llm: openai/gpt-5.5
+  #llm: bedrock/<inference-profile-id>

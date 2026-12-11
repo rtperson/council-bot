@@ -82,7 +82,7 @@ How documents are used:
 
 - The moderator reads all of them in full while framing the question (step 3).
 - Every advisor gets them verbatim in their brief, up to `COUNCIL_DOC_BUDGET`
-  characters in total (default 30,000, about 7,500 tokens). Beyond that, short
+  characters in total (default 200,000, about 50,000 tokens). Beyond that, short
   documents stay whole and long ones are excerpted; the moderator's summary
   covers the rest.
 - The report lists them as sources; the transcript and journal record which
@@ -121,6 +121,86 @@ memory), and start Ollama again. The council can't set this per request.
 Local models vary a lot in how well they follow structured-output and
 tool-calling instructions, which this pipeline relies on. Start with
 `uv run triage "..."` (one call), then `--mode quick`.
+
+## Using Amazon Bedrock
+
+CrewAI calls Bedrock through the AWS SDK (boto3) and the Converse API, without
+streaming. Model strings are `bedrock/` plus a Bedrock model ID. Newer Claude
+models on Bedrock are called through an **inference profile ID** (a
+geography or `global.` prefix in front of the model ID), not the bare model ID.
+Look up the IDs available to you in the Bedrock console or with
+`aws bedrock list-inference-profiles --region <your-region>`.
+
+Keep your settings in `.env`, never in this file or in git. Values in `.env`
+(in the folder you run the command from) override the same variables set in
+your terminal:
+
+```
+COUNCIL_MODEL=bedrock/<inference-profile-id>
+AWS_DEFAULT_REGION=<your-region>
+AWS_PROFILE=<your-profile>
+```
+
+- **Region:** CrewAI reads `AWS_DEFAULT_REGION` (or `AWS_REGION_NAME`). It
+  ignores `AWS_REGION`, and if neither is set it quietly falls back to a
+  default. The pre-run check below asks you to set one explicitly.
+- **Sign-in:** with no keys set, boto3 uses your normal AWS sign-in, so
+  `AWS_PROFILE` works (run `aws sso login` first if you use AWS SSO).
+  `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` also work; prefer a profile,
+  so keys stay out of the project folder.
+- **Where data goes:** a geography profile keeps requests inside that
+  geography; a `global.` profile can route them to any region worldwide.
+  Choose with client data in mind.
+
+Before a run, the command checks that a region is set and that AWS accepts
+your sign-in (one free STS call; no model tokens, no account details printed),
+and tells you the fix if not. Then start with `uv run triage "..."` (one call).
+
+**IAM permissions.** The identity needs `bedrock:InvokeModel` on the inference
+profile and on the model in every region the profile routes to. Streaming is
+off, so `bedrock:InvokeModelWithResponseStream` isn't needed. The first call to
+a third-party model turns it on for the account, which also needs the
+`aws-marketplace` permissions below; you can remove those afterwards. Replace
+every `<...>` with your own values:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "bedrock:InvokeModel",
+      "Resource": "arn:aws:bedrock:<your-region>:<account-id>:inference-profile/<inference-profile-id>"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "bedrock:InvokeModel",
+      "Resource": [
+        "arn:aws:bedrock:<destination-region-1>::foundation-model/<model-id>",
+        "arn:aws:bedrock:<destination-region-2>::foundation-model/<model-id>"
+      ],
+      "Condition": {
+        "StringLike": {
+          "bedrock:InferenceProfileArn": "arn:aws:bedrock:<your-region>:<account-id>:inference-profile/<inference-profile-id>"
+        }
+      }
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "aws-marketplace:Subscribe",
+        "aws-marketplace:Unsubscribe",
+        "aws-marketplace:ViewSubscriptions"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
+```
+
+The model's card in the Bedrock documentation lists the destination regions
+for each profile. Some older Anthropic models also need a one-time use-case
+form in the Bedrock console before the first call.
 
 ## Cost and runaway protection
 
@@ -163,7 +243,7 @@ Dry runs write to `output/dry-run/` and `journal/dry-run.jsonl` instead.
 | `COUNCIL_MODEL`     | Use one model for every agent (e.g. a cheap one to test) |
 | `DECISION_MODEL`    | Model for step 6 only; pick a different family from the advisors |
 | `COUNCIL_WORKSPACE` | Shared folder the moderator checks when no `--docs` are given (default `./workspace`) |
-| `COUNCIL_DOC_BUDGET` | Characters of document text included in each advisor's brief (default 30000) |
+| `COUNCIL_DOC_BUDGET` | Characters of document text included in each advisor's brief (default 200000) |
 | `COUNCIL_MAX_TOKENS` | Stop a run past this many tokens (default 500000; 0 = no limit) |
 | `OLLAMA_HOST` | Where Ollama runs (default `localhost:11434`) |
 | `COUNCIL_VERBOSE=0` | Hide agent-by-agent logging (same as `--quiet`)          |

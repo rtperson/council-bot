@@ -17,7 +17,7 @@ from council.crew import (
 )
 from council.flow import CouncilFlow
 from council.journal import read_entries
-from council.preflight import PreflightError, check_ollama
+from council.local_models import LocalModelError, check_ollama   # the check the command line runs
 from council.usage import BudgetExceeded
 
 from fake_council_model import reply as good_model
@@ -168,7 +168,7 @@ def test_ollama_check_passes_when_ready(ollama):
 
 def test_ollama_check_explains_a_missing_model(ollama):
     ollama(models=("llama3.1:8b",))
-    with pytest.raises(PreflightError, match="ollama pull fake-model"):
+    with pytest.raises(LocalModelError, match="ollama pull fake-model"):
         check_ollama()
 
 
@@ -180,7 +180,7 @@ def test_ollama_check_accepts_latest_tag(ollama):
 def test_ollama_check_explains_when_ollama_is_not_running(monkeypatch):
     monkeypatch.setenv("COUNCIL_MODEL", "ollama/qwen3:14b")
     monkeypatch.setenv("OLLAMA_HOST", "http://127.0.0.1:9")      # nothing listens here
-    with pytest.raises(PreflightError, match="Can't reach Ollama at http://127.0.0.1:9/v1"):
+    with pytest.raises(LocalModelError, match="Can't reach Ollama at http://127.0.0.1:9"):
         check_ollama(timeout=1)
 
 

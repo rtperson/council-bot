@@ -113,3 +113,24 @@ def test_workspace_tool_stays_inside_the_workspace(sandbox, sample_docs):
     assert "Nov | 120" in tool._run("appendix/capacity.docx")
     (sandbox / "outside.txt").write_text("private")
     assert "outside the workspace" in tool._run("../outside.txt")
+
+
+# ---------------------------------------------------------------- .env loading
+
+def test_dotenv_overrides_the_shell(sandbox, monkeypatch):
+    from council.main import _load_env
+
+    (sandbox / ".env").write_text("AWS_PROFILE=from-dotenv\n", encoding="utf-8")
+    monkeypatch.setenv("AWS_PROFILE", "from-shell")       # monkeypatch restores it afterwards
+    _load_env()
+    import os
+    assert os.environ["AWS_PROFILE"] == "from-dotenv"
+
+
+def test_no_dotenv_leaves_the_shell_alone(sandbox, monkeypatch):
+    from council.main import _load_env
+
+    monkeypatch.setenv("AWS_PROFILE", "from-shell")
+    _load_env()
+    import os
+    assert os.environ["AWS_PROFILE"] == "from-shell"

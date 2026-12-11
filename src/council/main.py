@@ -30,6 +30,21 @@ import warnings
 
 warnings.filterwarnings("ignore", category=SyntaxWarning, module="pysbd")
 
+def _load_env() -> None:
+    """Load .env from the folder you run the command in, letting it override the shell.
+
+    CrewAI also loads .env, but never overrides a variable that is already set,
+    so a leftover AWS_PROFILE (or API key) in the terminal would silently win.
+    This runs first, so the values in .env always win. Called by each command,
+    not at import, so importing this module (as the tests do) changes nothing.
+    """
+    from dotenv import find_dotenv, load_dotenv
+
+    path = find_dotenv(usecwd=True)
+    if path:
+        load_dotenv(path, override=True)
+
+
 SAMPLE_QUESTION = (
     "Should a two-person AI consultancy focus next year on small businesses "
     "or on state-agency contracts?"
@@ -99,14 +114,19 @@ def _summarize(flow) -> None:
 
 
 def _preflight() -> None:
-    """Fail in a second, with the fix, if a local model isn't ready."""
+    """Fail in seconds, with the fix, if a model name is wrong, or a local model or the AWS sign-in for Bedrock isn't ready."""
     from . import crew  # noqa: F401  (loads .env and applies OLLAMA_BASE_URL)
     from .local_models import LocalModelError, check_ollama
+    from .preflight import PreflightError, check_bedrock, check_model_names
 
     try:
+        check_model_names()
         checked = check_ollama()
-    except LocalModelError as e:
+        bedrock = check_bedrock()
+    except (LocalModelError, PreflightError) as e:
         sys.exit(f"error: {e}")
+    if bedrock:
+        logging.getLogger("council").info("AWS sign-in checked; using %s", ", ".join(bedrock))
     if checked:
         log = logging.getLogger("council")
         log.info("Ollama is up; using %s", ", ".join(checked))
@@ -118,6 +138,7 @@ def _preflight() -> None:
 
 def kickoff(argv: list[str] | None = None):
     """Full pipeline. Also what `crewai run` calls."""
+    _load_env()
     args = _parse(sys.argv[1:] if argv is None else argv)
     if args.quiet:
         os.environ["COUNCIL_VERBOSE"] = "0"
@@ -154,6 +175,7 @@ def kickoff(argv: list[str] | None = None):
 
 def triage():
     """Step 1 only. A cheap way to confirm your API key and model work."""
+    _load_env()
     args = _parse(sys.argv[1:])
     _show_progress()
     _preflight()
@@ -172,6 +194,7 @@ def triage():
 
 def outcome():
     """Record how a past decision turned out:  outcome <run_id> <success|partial|failure|abandoned> [notes]"""
+    _load_env()
     if len(sys.argv) < 3:
         sys.exit("usage: outcome <run_id> <success|partial|failure|abandoned> [notes]")
     from .journal import record_outcome
@@ -180,6 +203,7 @@ def outcome():
 
 
 def plot():
+    _load_env()
     from .flow import CouncilFlow
     CouncilFlow().plot("council_flow")
     print("Wrote council_flow.html")

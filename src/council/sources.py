@@ -48,7 +48,7 @@ WORKSPACE_HINT = "the moderator will check the shared workspace folder instead"
 
 def doc_budget() -> int:
     """Characters of document text included verbatim in the brief (~4 characters per token)."""
-    return int(os.getenv("COUNCIL_DOC_BUDGET", "30000"))
+    return int(os.getenv("COUNCIL_DOC_BUDGET", "200000"))
 
 
 class SourceError(ValueError):

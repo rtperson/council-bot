@@ -4,6 +4,25 @@ A council of AI agents that deliberates on a question: a Red Team, a First
 Principles thinker, an Expansionist, an Outsider and an Executor, run by a
 moderator, reviewed blind, and summarized by a consensus chair and a dissent chair.
 
+## Who weighs in on your decision
+
+Five advisors on the council each look at your decision from a different angle.
+
+| Advisor | Agent key | What it brings |
+|---|---|---|
+| Red Team | `red_team` | Assumes the plan has already failed and works back to the likely causes, the early warning signs, and the weakest assumptions. |
+| First Principles | `first_principles` | Strips the question to its basic facts, names the hidden assumptions, and offers three fresh ways to frame the problem. |
+| Expansionist | `expansionist` | Finds options you didn't list, including hybrids, sequencing and doing nothing, and scores every option on upside and effort. |
+| Cross-Domain Outsider | `outsider` | Applies the methods of one unrelated field to surface ideas the domain experts would likely miss. |
+| The Executor | `executor` | Checks whether the leading options can actually be carried out, scores the candidate actions, and flags missing or unreliable data. |
+
+Not every run uses all five. A deep run uses all of them. Otherwise the
+moderator picks the advisors in step 4, and the Red Team and the Executor are
+always included. When you force a mode, quick uses the Red Team, Outsider and
+Executor, and standard uses the Red Team, First Principles, Expansionist and
+Executor (`DEFAULT_ADVISORS` in `src/council/flow.py`). Each advisor's full
+instructions are in `src/council/config/agents.yaml`.
+
 ## Setup
 
 ```bash
